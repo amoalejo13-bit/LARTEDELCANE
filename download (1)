@@ -1,0 +1,133 @@
+import React, { useState, useEffect } from 'react';
+import { supabase } from '../../lib/supabase';
+import { Loader2, Save } from 'lucide-react';
+
+export function AgendaSettings() {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
+  const [formData, setFormData] = useState({
+    start_time: '09:00',
+    end_time: '18:00',
+    interval_min: 30,
+    default_duration_min: 60,
+    work_days: [] as string[],
+    blocked_times: [] as string[],
+    auto_reminders: true
+  });
+
+  useEffect(() => {
+    fetchSettings();
+  }, []);
+
+  const fetchSettings = async () => {
+    setLoading(true);
+    const { data } = await supabase.from('agenda_settings').select('*').eq('id', 1).single();
+    if (data) {
+      setFormData({
+        start_time: data.start_time || '09:00',
+        end_time: data.end_time || '18:00',
+        interval_min: data.interval_min || 30,
+        default_duration_min: data.default_duration_min || 60,
+        work_days: data.work_days || [],
+        blocked_times: data.blocked_times || [],
+        auto_reminders: data.auto_reminders
+      });
+    }
+    setLoading(false);
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    const { error } = await supabase.from('agenda_settings').update({
+      ...formData, updated_at: new Date().toISOString()
+    }).eq('id', 1);
+    
+    if (!error) {
+      setSuccessMsg('¡Cambios guardados!');
+      setTimeout(() => setSuccessMsg(''), 3000);
+    }
+    setSaving(false);
+  };
+
+  const toggleDay = (day: string) => {
+    setFormData(prev => ({
+      ...prev,
+      work_days: prev.work_days.includes(day)
+        ? prev.work_days.filter(d => d !== day)
+        : [...prev.work_days, day]
+    }));
+  };
+
+  if (loading) return <div className="flex justify-center p-10"><Loader2 className="animate-spin text-ios-blue" size={32} /></div>;
+
+  return (
+    <div className="space-y-5">
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-xl font-bold text-ios-text">Agenda</h3>
+        <button onClick={handleSave} disabled={saving} className="flex items-center bg-ios-blue text-white px-5 py-2.5 rounded-full font-semibold hover:opacity-90 transition-opacity">
+          {saving ? <Loader2 size={18} className="animate-spin mr-2" /> : <Save size={18} className="mr-2" />}
+          Guardar
+        </button>
+      </div>
+      {successMsg && <div className="bg-ios-green/10 text-ios-green p-3 rounded-xl border border-ios-green/20 text-sm font-semibold">{successMsg}</div>}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div>
+          <label className="block text-xs font-semibold text-ios-text-muted uppercase mb-1">Inicio de Jornada</label>
+          <input type="time" value={formData.start_time} onChange={e => setFormData({...formData, start_time: e.target.value})} className="w-full bg-ios-bg border border-ios-border/50 rounded-xl px-4 py-3 text-ios-text focus:outline-none focus:border-ios-blue" />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-ios-text-muted uppercase mb-1">Fin de Jornada</label>
+          <input type="time" value={formData.end_time} onChange={e => setFormData({...formData, end_time: e.target.value})} className="w-full bg-ios-bg border border-ios-border/50 rounded-xl px-4 py-3 text-ios-text focus:outline-none focus:border-ios-blue" />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-ios-text-muted uppercase mb-1">Intervalo entre Citas (min)</label>
+          <select value={formData.interval_min} onChange={e => setFormData({...formData, interval_min: Number(e.target.value)})} className="w-full bg-ios-bg border border-ios-border/50 rounded-xl px-4 py-3 text-ios-text focus:outline-none focus:border-ios-blue appearance-none">
+            <option value="15">15</option>
+            <option value="30">30</option>
+            <option value="45">45</option>
+            <option value="60">60</option>
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-ios-text-muted uppercase mb-1">Duración Predeterminada (min)</label>
+          <select value={formData.default_duration_min} onChange={e => setFormData({...formData, default_duration_min: Number(e.target.value)})} className="w-full bg-ios-bg border border-ios-border/50 rounded-xl px-4 py-3 text-ios-text focus:outline-none focus:border-ios-blue appearance-none">
+            <option value="30">30</option>
+            <option value="60">60</option>
+            <option value="90">90</option>
+            <option value="120">120</option>
+          </select>
+        </div>
+        <div className="md:col-span-2">
+          <label className="block text-xs font-semibold text-ios-text-muted uppercase mb-2">Días Laborables</label>
+          <div className="flex flex-wrap gap-2">
+            {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(day => {
+              const isSelected = formData.work_days.includes(day);
+              return (
+                <label key={day} className={`flex items-center justify-center w-12 h-12 rounded-xl border cursor-pointer transition-colors ${isSelected ? 'bg-ios-blue text-white border-ios-blue' : 'bg-ios-bg text-ios-text-muted border-ios-border/50'}`}>
+                  <input type="checkbox" checked={isSelected} onChange={() => toggleDay(day)} className="hidden" />
+                  <span className="text-sm font-bold">{day}</span>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+        <div className="md:col-span-2">
+          <label className="block text-xs font-semibold text-ios-text-muted uppercase mb-1">Horarios Bloqueados / Descanso</label>
+          <input type="text" value={formData.blocked_times.join(', ')} onChange={e => setFormData({...formData, blocked_times: e.target.value.split(',').map(s=>s.trim())})} placeholder="Ej: 13:00 - 14:00 (Almuerzo)" className="w-full bg-ios-bg border border-ios-border/50 rounded-xl px-4 py-3 text-ios-text focus:outline-none focus:border-ios-blue" />
+        </div>
+        <div className="md:col-span-2 flex items-center justify-between p-4 bg-ios-bg rounded-2xl border border-ios-border/50">
+          <div>
+            <h4 className="font-bold text-ios-text">Recordatorios Automáticos</h4>
+            <p className="text-sm text-ios-text-muted">Enviar recordatorio automático antes de la cita</p>
+          </div>
+          <label className="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" checked={formData.auto_reminders} onChange={e => setFormData({...formData, auto_reminders: e.target.checked})} className="sr-only peer" />
+            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-ios-green"></div>
+          </label>
+        </div>
+      </div>
+    </div>
+  );
+}

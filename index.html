@@ -1,0 +1,33 @@
+import React from 'react';
+import { Scissors } from 'lucide-react';
+
+export function AboutSettings() {
+  return (
+    <div className="flex flex-col items-center justify-center text-center py-10">
+      <div className="w-24 h-24 bg-ios-blue text-white rounded-3xl flex items-center justify-center shadow-lg mb-6 rotate-3">
+        <Scissors size={48} />
+      </div>
+      <h2 className="text-2xl font-bold text-ios-text mb-2">Estética Canina Manager</h2>
+      <p className="text-sm font-semibold text-ios-text-muted mb-8">Versión 1.0.0 (Build 2026)</p>
+      
+      <div className="w-full max-w-sm text-left space-y-1 bg-ios-bg p-4 rounded-2xl border border-ios-border/50 mb-8">
+        <div className="flex justify-between py-2 border-b border-ios-border/50">
+          <span className="text-sm font-semibold text-ios-text-muted">Fecha de Actualización</span>
+          <span className="text-sm font-bold text-ios-text">Octubre 2023</span>
+        </div>
+        <div className="flex justify-between py-2 border-b border-ios-border/50">
+          <span className="text-sm font-semibold text-ios-text-muted">Licencia</span>
+          <span className="text-sm font-bold text-ios-text">Proactiva / Comercial</span>
+        </div>
+        <div className="flex justify-between py-2 border-b border-ios-border/50">
+          <span className="text-sm font-semibold text-ios-text-muted">Soporte Técnico</span>
+          <span className="text-sm font-bold text-ios-text">24/7 Activo</span>
+        </div>
+      </div>
+      
+      <button className="text-ios-blue font-bold px-6 py-3 bg-ios-blue/10 rounded-full hover:bg-ios-blue/20 transition-colors">
+        Contactar Soporte
+      </button>
+    </div>
+  );
+}

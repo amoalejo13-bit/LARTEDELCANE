@@ -1,0 +1,47 @@
+import React from 'react';
+import { Database, Info } from 'lucide-react';
+
+export function DatabaseSettings() {
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-xl font-bold text-ios-text">Base de datos</h3>
+      </div>
+      <div className="bg-ios-blue/10 p-4 rounded-2xl border border-ios-blue/20 mb-6">
+        <p className="text-sm text-ios-blue font-medium text-center">
+          Última sincronización exitosa: Hoy, 10:30 AM
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <button className="flex flex-col items-center justify-center p-6 bg-ios-bg rounded-2xl border border-ios-border/50 hover:shadow-md transition-shadow">
+          <Database size={32} className="text-ios-blue mb-3" />
+          <h4 className="font-bold text-ios-text mb-1">Exportar Datos</h4>
+          <p className="text-xs text-ios-text-muted text-center">Descargar base de datos en formato CSV/JSON</p>
+        </button>
+        
+        <button className="flex flex-col items-center justify-center p-6 bg-ios-bg rounded-2xl border border-ios-border/50 hover:shadow-md transition-shadow">
+          <Info size={32} className="text-ios-blue mb-3" />
+          <h4 className="font-bold text-ios-text mb-1">Importar Datos</h4>
+          <p className="text-xs text-ios-text-muted text-center">Cargar clientes y citas desde un archivo</p>
+        </button>
+        
+        <button className="flex flex-col items-center justify-center p-6 bg-ios-bg rounded-2xl border border-ios-border/50 hover:shadow-md transition-shadow">
+          <Database size={32} className="text-ios-green mb-3" />
+          <h4 className="font-bold text-ios-text mb-1">Descargar Respaldo</h4>
+          <p className="text-xs text-ios-text-muted text-center">Copia de seguridad completa (ZIP)</p>
+        </button>
+        
+        <button className="flex flex-col items-center justify-center p-6 bg-ios-bg rounded-2xl border border-ios-border/50 hover:shadow-md transition-shadow">
+          <Database size={32} className="text-ios-red mb-3" />
+          <h4 className="font-bold text-ios-text mb-1">Restaurar Copia</h4>
+          <p className="text-xs text-ios-text-muted text-center">Reemplazar los datos actuales con un respaldo</p>
+        </button>
+      </div>
+      
+      <button className="w-full mt-4 py-4 font-bold text-white bg-ios-text rounded-2xl hover:opacity-90 transition-opacity">
+        Sincronizar con Servidor (Supabase)
+      </button>
+    </div>
+  );
+}
